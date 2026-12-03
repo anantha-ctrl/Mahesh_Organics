@@ -198,6 +198,231 @@ See **[DEPLOYMENT.md](DEPLOYMENT.md)** for the full guide.
 
 **Added by migrations:** `banners`, `stock_notifications`, `notification_states`, `returns`, `settings`, `contact_messages`, `bills`, `bill_items`, plus extra columns such as UPI payment proof, `products.barcode` and shipment tracking.
 
+### Entity-Relationship Diagram
+
+```mermaid
+erDiagram
+    users ||--o{ auth_tokens : "OTP / reset"
+    users ||--o{ addresses : has
+    users ||--o{ orders : places
+    users ||--o{ cart : holds
+    users ||--o{ wishlist : saves
+    users ||--o{ reviews : writes
+    users ||--o{ recently_viewed : views
+    users ||--o{ returns : requests
+    users ||--o{ notification_states : "admin reads"
+    users ||--o{ loyalty_transactions : has
+    users |o--o{ bills : "customer / cashier"
+
+    categories |o--o{ categories : "parent_id"
+    categories ||--o{ products : groups
+
+    products ||--o{ product_images : has
+    products ||--o{ product_variants : has
+    products ||--o{ reviews : receives
+    products ||--o{ cart : "added to"
+    products ||--o{ wishlist : "saved in"
+    products ||--o{ recently_viewed : "viewed in"
+    products ||--o{ stock_notifications : "back-in-stock"
+    products |o--o{ order_items : "sold as"
+    products |o--o{ bill_items : "sold as"
+    product_variants |o--o{ cart : "selected in"
+
+    addresses |o--o{ orders : "ships to"
+    orders ||--|{ order_items : contains
+    orders ||--o{ returns : "may have"
+    orders |o--o{ loyalty_transactions : "earn / redeem"
+    coupons |o..o{ orders : "coupon_code"
+    bills ||--|{ bill_items : contains
+
+    users {
+        bigint id PK
+        varchar name
+        varchar email UK
+        varchar phone
+        varchar password_hash
+        enum role "customer | admin | cashier"
+        tinyint is_verified
+        mediumtext avatar_url
+        enum status "active | blocked"
+    }
+    auth_tokens {
+        bigint id PK
+        bigint user_id FK
+        varchar token
+        enum type "email_otp | password_reset"
+        datetime expires_at
+        tinyint used
+    }
+    addresses {
+        bigint id PK
+        bigint user_id FK
+        varchar full_name
+        varchar phone
+        varchar line1
+        varchar city
+        varchar state
+        varchar pincode
+        tinyint is_default
+    }
+    categories {
+        bigint id PK
+        bigint parent_id FK
+        varchar name
+        varchar slug UK
+        mediumtext image_url
+        tinyint is_active
+    }
+    products {
+        bigint id PK
+        bigint category_id FK
+        varchar name
+        varchar slug UK
+        varchar barcode "EAN-13"
+        varchar brand
+        json specifications
+        decimal price
+        decimal mrp
+        int stock
+        decimal rating_avg
+        int sold_count
+        tinyint is_featured
+        tinyint is_active
+    }
+    product_images {
+        bigint id PK
+        bigint product_id FK
+        mediumtext image_url
+        varchar public_id "Cloudinary"
+        tinyint is_primary
+        int sort_order
+    }
+    product_variants {
+        bigint id PK
+        bigint product_id FK
+        varchar size
+        varchar sku
+        decimal price_diff
+        int stock
+    }
+    cart {
+        bigint id PK
+        bigint user_id FK
+        bigint product_id FK
+        bigint variant_id FK
+        int quantity
+    }
+    wishlist {
+        bigint id PK
+        bigint user_id FK
+        bigint product_id FK
+    }
+    recently_viewed {
+        bigint id PK
+        bigint user_id FK
+        bigint product_id FK
+        timestamp viewed_at
+    }
+    reviews {
+        bigint id PK
+        bigint product_id FK
+        bigint user_id FK
+        tinyint rating "1-5"
+        varchar title
+        text comment
+        tinyint is_hidden
+    }
+    coupons {
+        bigint id PK
+        varchar code UK
+        enum type "percentage | fixed"
+        decimal value
+        decimal min_order
+        int usage_limit
+        tinyint first_order_only
+        datetime expires_at
+    }
+    orders {
+        bigint id PK
+        varchar order_number UK
+        bigint user_id FK
+        bigint address_id FK
+        json shipping_address "snapshot"
+        decimal subtotal
+        decimal discount
+        decimal shipping_fee
+        decimal total
+        varchar coupon_code
+        enum payment_method "cod | upi | razorpay"
+        enum payment_status "pending | paid | failed | refunded"
+        varchar payment_txn_id
+        enum payment_approval "none | pending | approved | rejected"
+        enum status "pending ... delivered | cancelled | returned"
+        varchar carrier
+        varchar tracking_number
+    }
+    order_items {
+        bigint id PK
+        bigint order_id FK
+        bigint product_id FK
+        varchar product_name "snapshot"
+        decimal price
+        int quantity
+        decimal line_total
+    }
+    returns {
+        bigint id PK
+        bigint order_id FK
+        bigint user_id FK
+        varchar reason
+        enum status "requested | approved | rejected | refunded"
+    }
+    loyalty_transactions {
+        bigint id PK
+        bigint user_id FK
+        bigint order_id FK
+        int points
+        enum type
+    }
+    bills {
+        bigint id PK
+        varchar bill_number UK
+        bigint cashier_id FK
+        bigint user_id FK
+        decimal total
+        enum payment_method "cash | card | upi | split"
+        enum status "paid | void"
+    }
+    bill_items {
+        bigint id PK
+        bigint bill_id FK
+        bigint product_id FK
+        varchar product_name
+        decimal price
+        int quantity
+    }
+    stock_notifications {
+        bigint id PK
+        bigint product_id FK
+        varchar email
+        tinyint notified
+    }
+    notification_states {
+        bigint id PK
+        bigint admin_id FK
+        varchar notif_key
+        enum status "read | dismissed"
+    }
+```
+
+**Standalone tables** (no foreign keys):
+- `settings`: key/value pairs for store settings
+- `banners`: homepage slides
+- `contact_messages`
+- `newsletter`
+
+**Snapshots:** `order_items` and `bill_items` keep a copy of the product name and price, and `orders.shipping_address` keeps a copy of the address. Old invoices stay correct even if a product or address is later edited or deleted.
+
 | Recent migrations | What they do |
 |---|---|
 | `migration_024.sql` | UPI / QR payment: proof and approval columns, payee settings |
