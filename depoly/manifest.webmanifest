@@ -1,0 +1,16 @@
+{
+  "name": "Mahesh Organics",
+  "short_name": "MaheshOrganics",
+  "description": "Pure wood-pressed & cold-pressed oils — groundnut, gingelly and coconut.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FAF7EE",
+  "theme_color": "#0F5508",
+  "orientation": "portrait-primary",
+  "categories": ["shopping", "lifestyle"],
+  "icons": [
+    { "src": "/mahesh_organics.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,24 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Allow all standard REST HTTP Methods across Apache modules
+    <LimitExcept GET POST PUT PATCH DELETE OPTIONS>
+        Require all granted
+    </LimitExcept>
+
+    # Forward the Authorization and Method-Override headers to PHP
+    RewriteCond %{HTTP:Authorization} ^(.+)$
+    RewriteRule ^ - [E=HTTP_AUTHORIZATION:%1]
+
+    RewriteCond %{HTTP:X-HTTP-Method-Override} ^(.+)$
+    RewriteRule ^ - [E=HTTP_X_HTTP_METHOD_OVERRIDE:%1]
+
+    # Route everything that isn't a real file/dir to the front controller
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>
+
+# Fallback for mod_php setups
+SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
+SetEnvIf X-HTTP-Method-Override "(.*)" HTTP_X_HTTP_METHOD_OVERRIDE=$1

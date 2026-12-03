@@ -1,0 +1,1 @@
+function n(t="store-settings-updated"){try{if(window.dispatchEvent(new CustomEvent(t)),typeof BroadcastChannel<"u"){const e=new BroadcastChannel("mahesh_organics_realtime");e.postMessage(t),e.close()}}catch(e){console.error("Realtime notification error:",e)}}export{n};

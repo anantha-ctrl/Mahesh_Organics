@@ -1,0 +1,252 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Bind the browser's native form-control rendering (autofill text colour,
+   caret, scrollbars) to the ACTIVE theme. A static `dark light` here made
+   Chrome paint input text light even on the light auth panel -> invisible. */
+html { position: relative; color-scheme: light; scroll-behavior: smooth; }
+html.dark { color-scheme: dark; }
+
+body, #root {
+  position: relative;
+  @apply bg-cream text-ink dark:bg-ink dark:text-gray-100 font-sans antialiased;
+}
+
+/* Glassmorphism utility */
+@layer components {
+  .glass {
+    @apply bg-white/70 dark:bg-white/5 backdrop-blur-xl border border-black/5 dark:border-white/10;
+  }
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-brand px-6 py-3 font-semibold text-ink
+           transition active:scale-95 disabled:opacity-50;
+  }
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-brand/50 px-6 py-3 font-semibold
+           text-brand transition active:scale-95 dark:border-gold/60 dark:text-gold;
+  }
+  .input {
+    @apply w-full rounded-xl border border-black/10 dark:border-white/10 bg-white/60 dark:bg-white/5 px-4 py-3
+           text-ink dark:text-gray-100 placeholder:text-gray-400
+           outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20 dark:focus:border-gold dark:focus:ring-gold/30;
+  }
+  .card {
+    @apply glass rounded-2xl shadow-glass;
+  }
+  /* Accent / CTA button — warm terracotta. */
+  .btn-accent {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 font-semibold text-ink
+           transition active:scale-95 disabled:opacity-50;
+  }
+}
+
+/* Keep browser autofill from painting that washed-out blue/grey box —
+   preserve the field's own (glass) background and theme text colour. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-text-fill-color: inherit;
+  caret-color: inherit;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+/* Hide scrollbar on horizontal rails (landing featured collections) */
+.scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
+.scrollbar-none::-webkit-scrollbar { display: none; }
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { @apply bg-gold/40 rounded-full; }
+::-webkit-scrollbar-track { @apply bg-transparent; }
+
+.shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+  animation: shimmer 1.5s infinite;
+}
+
+/* ── Admin dashboard utilities ── */
+
+/* Stagger animation delay classes for cascading card entrances */
+.stagger-1 { animation-delay: 0.05s; }
+.stagger-2 { animation-delay: 0.10s; }
+.stagger-3 { animation-delay: 0.15s; }
+.stagger-4 { animation-delay: 0.20s; }
+.stagger-5 { animation-delay: 0.25s; }
+.stagger-6 { animation-delay: 0.30s; }
+.stagger-7 { animation-delay: 0.35s; }
+.stagger-8 { animation-delay: 0.40s; }
+
+/* KPI card hover glow */
+.card-glow {
+  transition: box-shadow 0.3s ease, border-color 0.3s ease, transform 0.25s ease;
+}
+.card-glow:hover {
+  box-shadow: 0 0 24px rgba(176,116,24, 0.15), 0 8px 32px rgba(0,0,0,0.12);
+  border-color: rgba(176,116,24, 0.3);
+  transform: translateY(-2px);
+}
+
+/* Active sidebar accent bar */
+.nav-accent-active {
+  position: relative;
+}
+.nav-accent-active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  border-radius: 0 4px 4px 0;
+  background: #E7AE45;
+  box-shadow: 0 0 8px rgba(227, 185, 106, 0.45);
+}
+
+/* Top-bar announcement ticker (two copies of the text → seamless loop) */
+.topbar-marquee {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.topbar-marquee-track { animation: topbar-marquee 26s linear infinite; }
+.topbar-marquee:hover .topbar-marquee-track { animation-play-state: paused; }
+@keyframes topbar-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .topbar-marquee-track { animation: none; } }
+
+/* Google Translate: hide its banner/tooltips — we use our own language picker */
+.goog-te-banner-frame, .skiptranslate > iframe, #goog-gt-tt, .goog-te-balloon-frame { display: none !important; }
+body { top: 0 !important; }
+.goog-text-highlight { background: none !important; box-shadow: none !important; }
+
+/* Admin sidebar: slim, subtle scrollbar on the dark-green panel */
+.sidebar-scroll { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.18) transparent; }
+.sidebar-scroll::-webkit-scrollbar { width: 6px; }
+.sidebar-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,.18); border-radius: 999px; }
+.sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
+
+/* Gradient icon background for KPI cards */
+.icon-gradient-emerald { background: linear-gradient(135deg, rgba(16,185,129,0.15), rgba(16,185,129,0.05)); }
+.icon-gradient-blue    { background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(59,130,246,0.05)); }
+.icon-gradient-indigo  { background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(99,102,241,0.05)); }
+.icon-gradient-gold    { background: linear-gradient(135deg, rgba(227,185,106,0.2), rgba(227,185,106,0.05)); }
+.icon-gradient-amber   { background: linear-gradient(135deg, rgba(245,158,11,0.15), rgba(245,158,11,0.05)); }
+.icon-gradient-cyan    { background: linear-gradient(135deg, rgba(6,182,212,0.15), rgba(6,182,212,0.05)); }
+.icon-gradient-rose    { background: linear-gradient(135deg, rgba(244,63,94,0.15), rgba(244,63,94,0.05)); }
+
+/* Donut chart center label */
+.donut-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+
+/* Honey gold is reserved for fills; use forest for readable text on cream. */
+html:not(.dark) .text-gold {
+  color: #0F4A2A;
+}
+
+html:not(.dark) .text-brand {
+  color: #0F4A2A;
+}
+
+html:not(.dark) .bg-white {
+  background-color: #FBF6EC;
+}
+
+html:not(.dark) .bg-black\/5 {
+  background-color: #F3E9D6;
+}
+
+html:not(.dark) .text-gray-400 {
+  color: #6F6A60;
+}
+
+html:not(.dark) .text-gray-500 {
+  color: #9C968C;
+}
+
+html:not(.dark) .border-black\/5 {
+  border-color: rgb(156 150 140 / 0.2);
+}
+
+html:not(.dark) .border-black\/10 {
+  border-color: rgb(156 150 140 / 0.32);
+}
+
+html:not(.dark) .border-gray-200,
+html:not(.dark) .border-gray-300 {
+  border-color: #9C968C;
+}
+
+/* Every primary/secondary button: dark green background + white text on hover */
+.btn-gold:hover:not(:disabled),
+.btn-accent:hover:not(:disabled),
+.btn-outline:hover:not(:disabled) {
+  background-color: #0F4A2A;
+  border-color: #0F4A2A;
+  color: #FFFFFF;
+  box-shadow: 0 12px 30px -12px rgba(15,74,42, 0.35);
+}
+
+/* ------------------------------------------------------------------ */
+/* Mahesh Organics signature motifs                                    */
+/* ------------------------------------------------------------------ */
+/* Kolam-style dot grid (South Indian threshold art) */
+.bg-kolam {
+  background-image: radial-gradient(circle, currentColor 1.2px, transparent 1.6px);
+  background-size: 22px 22px;
+}
+/* Image frames — rounded rectangle (matches the hero frame). Was an arch
+   (round top), which cropped logos/text at the top of uploaded photos. */
+.arch { border-radius: 1.75rem; }
+.arch-sm { border-radius: 1.25rem; }
+/* Slowly rotating press seal */
+@keyframes seal-spin { to { transform: rotate(360deg); } }
+.seal-spin { animation: seal-spin 22s linear infinite; }
+/* Oil drip at the foot of dark bands */
+.drip-edge { display: block; width: 100%; height: 34px; }
+@media (prefers-reduced-motion: reduce) { .seal-spin { animation: none; } }
+
+/* Auth pages (login / register / OTP / password) — brand fields on the white card */
+.auth-card .input {
+  background-color: #FBF6EC;
+  border-color: rgba(15, 74, 42, 0.14);
+  color: #0F2A1B;
+  border-radius: 0.9rem;
+  padding-top: 0.85rem;
+  padding-bottom: 0.85rem;
+}
+.auth-card .input:focus {
+  background-color: #FFFFFF;
+  border-color: #0F4A2A;
+  box-shadow: 0 0 0 3px rgba(231, 174, 69, 0.35);
+}
+.auth-card .input::placeholder { color: rgba(61, 74, 64, 0.55); }
+.auth-card .btn-gold {
+  background-color: #E7AE45;
+  color: #0F4A2A;
+  font-weight: 700;
+  padding-top: 0.95rem;
+  padding-bottom: 0.95rem;
+  box-shadow: 0 14px 30px -14px rgba(231, 174, 69, 0.8);
+}
+.auth-card a.text-gold, .auth-card .text-gold { color: #0F4A2A; }
+.auth-card a.text-gold:hover { color: #B07418; }
+
+/* Admin: warm kraft canvas so cream-white cards stand out from the page */
+html:not(.dark) .admin-shell .bg-white { background-color: #FFFDF8; }
+.bg-kolam-soft {
+  background-image: radial-gradient(circle, rgba(255,255,255,.055) 1.2px, transparent 1.6px);
+  background-size: 22px 22px;
+}
